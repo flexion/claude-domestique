@@ -1,4 +1,7 @@
-# Stilus — fresh-reader perception
+# Stilus — prose clarity and fresh-reader perception
+
+`deslop` is a brief reminder that agents can produce unnecessarily ornate,
+AI-sounding prose. Editing choices follow the request, audience, and project style.
 
 `review` tests what a fresh reader extracts from prose without receiving the
 author's intended point. A parent cannot reproduce that condition by rereading
@@ -8,5 +11,4 @@ The internal `review-summary` runs through native `Agent` or `spawn_agent` with 
 restricted payload and an isolation attestation. A failed or unavailable fresh
 pass is reported as unavailable, never replaced by a same-context read.
 
-Generic prose editing, correctness grading, voice grading, and rewrite loops
-have been removed. See [the retained protocol](context/reviewing.md).
+See [the retained protocol](context/reviewing.md) for fresh-reader testing.

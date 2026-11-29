@@ -1,7 +1,7 @@
 {
   "name": "@claude-domestique/stilus",
   "version": "1.0.0",
-  "description": "Isolated fresh-reader perception tests for prose",
+  "description": "Prose clarity reminder and isolated fresh-reader perception tests",
   "private": true,
   "license": "MIT"
 }

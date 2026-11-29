@@ -1,7 +1,7 @@
 {
   "name": "mantra",
   "version": "1.0.0",
-  "description": "On-demand troubleshooting entry point and silent resource observations",
+  "description": "On-demand troubleshooting entry point",
   "author": {
     "name": "David Puglielli"
   },
@@ -9,24 +9,21 @@
   "homepage": "https://github.com/flexion/claude-domestique/tree/main/mantra",
   "license": "MIT",
   "keywords": [
-    "resources",
-    "observability"
+    "troubleshooting"
   ],
   "interface": {
     "displayName": "Mantra",
-    "shortDescription": "Troubleshooting and resource observations",
-    "longDescription": "On-demand troubleshooting entry point and silent resource observations",
+    "shortDescription": "On-demand troubleshooting entry point",
+    "longDescription": "On-demand troubleshooting entry point",
     "developerName": "Flexion",
     "category": "Developer Tools",
     "capabilities": [
-      "Troubleshooting entry point",
-      "Resource observation"
+      "Troubleshooting entry point"
     ],
     "websiteURL": "https://github.com/flexion/claude-domestique/tree/main/mantra",
     "defaultPrompt": [
       "Troubleshoot this error."
     ]
   },
-  "hooks": "./hooks/codex.json",
   "skills": "./skills/"
 }

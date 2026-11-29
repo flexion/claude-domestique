@@ -65,6 +65,10 @@
       "classification": "public"
     },
     {
+      "name": "stilus:deslop",
+      "classification": "public"
+    },
+    {
       "name": "stilus:review",
       "classification": "public"
     },

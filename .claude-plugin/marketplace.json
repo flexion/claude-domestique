@@ -14,7 +14,7 @@
     {
       "name": "mantra",
       "source": "./mantra",
-      "description": "On-demand troubleshooting entry point and silent resource observations",
+      "description": "On-demand troubleshooting entry point",
       "version": "1.0.0"
     },
     {
@@ -38,7 +38,7 @@
     {
       "name": "stilus",
       "source": "./stilus",
-      "description": "Isolated fresh-reader perception tests for prose",
+      "description": "Prose clarity reminder and isolated fresh-reader perception tests",
       "version": "1.0.0"
     },
     {

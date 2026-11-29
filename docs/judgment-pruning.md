@@ -1,7 +1,8 @@
 # Judgment-guidance pruning
 
-The retained plugins provide integrations, storage resolution, measurement, or
-specialized technical evidence. They do not prescribe a general agent lifecycle.
+The retained plugins provide integrations, storage resolution, specialized
+technical evidence, or brief optional entry points. They do not prescribe a
+general agent lifecycle.
 
 ## Removed skill entry points
 
@@ -12,9 +13,9 @@ specialized technical evidence. They do not prescribe a general agent lifecycle.
 | modus | `agent-work-item` |
 | onus | `status`, `validate-criteria`, `work-item-handler` |
 | agent-artifex | `assess`, `foundations`, `guide`, `learn` |
-| stilus | `deslop`, `review-correctness`, `review-voice` |
+| stilus | `review-correctness`, `review-voice` |
 
-There are 19 retained skills instead of 35. Use normal agent capabilities for
+There are 20 retained skills instead of 35. Use normal agent capabilities for
 the removed workflows. Memento's `session` still locates/creates/updates records;
 Onus still resolves tracker configuration and supports tracker operations;
 Artifex retains the domain references behind `design` and `implement`.
@@ -22,7 +23,9 @@ Artifex retains the domain references behind `design` and `implement`.
 Stilus `review` is now specifically a blind reader-perception test. The internal
 `review-summary` receives a restricted payload in a fresh context; isolation
 failure remains unavailable rather than a pass. Generic correctness, voice
-grading, and edit loops have been removed.
+grading, and edit loops have been removed. `deslop` remains as a brief reminder
+that agents can produce unnecessarily ornate, AI-sounding language; editing
+choices use the agent's judgment and project style.
 
 ## Commit, PR, and troubleshooting entry points
 
@@ -47,8 +50,9 @@ authority.
 
 ## Hook changes
 
-- Mantra's behavior hook, five-minute reflection, cadence files, and injected
-  resource commentary are removed. Silent resource acquisition remains.
+- All Mantra hooks, resource collection, metrics storage/reporting, statusline,
+  behavior injection, reflection, and cadence files are removed. Only its
+  troubleshooting skill remains.
 - Memento's checkpoint hook and automatic session creation are removed. Startup
   locates existing sessions; unchanged prompts inject nothing. Branch changes
   invalidate the prior location. Existing and legacy records remain readable.
@@ -64,7 +68,9 @@ authority.
 Remove retired skill invocations from project instructions and automation. Keep
 the project's substantive safeguards and commands. Session files need no mass
 migration. Existing Onus legacy configuration is still supported by the resolver;
-`init --migrate` remains available.
+`init --migrate` remains available. Remove any explicit host configuration for
+retired Mantra hooks or its statusline script when upgrading; old measurement
+files are left untouched.
 
 Modified plugins receive major version bumps because entry points and defaults
 changed. Old installed caches retain their old behavior until updated or removed;

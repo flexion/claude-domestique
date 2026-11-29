@@ -8,11 +8,11 @@ and the consuming project.
 | Plugin | Retained capability |
 | --- | --- |
 | [memento](memento/README.md) | Resolve and maintain optional persistent session records |
-| [mantra](mantra/README.md) | On-demand troubleshooting entry point and silent resource observations |
+| [mantra](mantra/README.md) | On-demand troubleshooting entry point |
 | [onus](onus/README.md) | Commit/PR conventions and configured GitHub/JIRA/Azure work-item integrations |
 | [agent-artifex](agent-artifex/README.md) | Research-backed AI-service design and evaluation references |
 | [comitatus](comitatus/README.md) | Herdr transport, workspaces, agent mail, Teams integration |
-| [stilus](stilus/README.md) | Test prose with a genuinely fresh reader |
+| [stilus](stilus/README.md) | Prose clarity reminder and tests with a fresh reader |
 | [modus](modus/README.md) | Optional enhancement, bug, and task drafting/refinement |
 | [vernaculus](vernaculus/README.md) | Delegate to a configured local model |
 
@@ -43,16 +43,16 @@ without hooks. Supported host/runtime requirements and validation commands are i
 | onus | `commit`, `pr`, `init`, `fetch`, `create`, `update`, `close` |
 | agent-artifex | `design`, `implement` |
 | comitatus | `herdr`, `herd-setup`, `mail`, `teams` |
-| stilus | `review` (fresh reader), with internal `review-summary` |
+| stilus | `deslop`, `review` (fresh reader), with internal `review-summary` |
 | modus | `human-work-item` |
 | vernaculus | `delegate-to-local-model` |
 
 Commit and PR skills defer to project conventions; troubleshooting delegates to
 the agent's judgment. Hooks no longer inject behavioral coaching, generic project
 rules, periodic reflection, or reminders to update records. Memento reports
-existing session locations; Onus reports changed issue context; Mantra writes
-measurement snapshots without model-facing output. Comitatus retains its
-transport and configured mail participation behavior.
+existing session locations; Onus reports changed issue context. Mantra and Modus
+are skill-only plugins. Comitatus retains its transport and configured mail
+participation behavior.
 
 ## Migrating from the judgment-guidance plugins
 

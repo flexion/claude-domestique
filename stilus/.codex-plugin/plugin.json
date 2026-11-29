@@ -1,7 +1,7 @@
 {
   "name": "stilus",
   "version": "1.0.0",
-  "description": "Isolated fresh-reader perception tests for prose",
+  "description": "Prose clarity reminder and isolated fresh-reader perception tests",
   "author": {
     "name": "Flexion"
   },
@@ -10,21 +10,24 @@
   "license": "MIT",
   "keywords": [
     "prose",
+    "clarity",
     "perception",
     "isolation"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Stilus",
-    "shortDescription": "Isolated fresh-reader perception tests for prose",
-    "longDescription": "Isolated fresh-reader perception tests for prose",
+    "shortDescription": "Prose clarity and fresh-reader tests",
+    "longDescription": "Prose clarity reminder and isolated fresh-reader perception tests",
     "developerName": "Flexion",
     "category": "Writing",
     "capabilities": [
+      "Prose clarity reminder",
       "Blind reader test"
     ],
     "websiteURL": "https://github.com/flexion/claude-domestique/tree/main/stilus",
     "defaultPrompt": [
+      "Reduce unnecessarily ornate language in this prose.",
       "Test what a fresh reader understands from this prose."
     ]
   }

@@ -7,11 +7,11 @@ This file gives coding agents the repository-specific context needed to work saf
 Claude Domestique is a Claude Code plugin marketplace. Its independently installable plugins are:
 
 - `memento`: branch-based session persistence
-- `mantra`: troubleshooting entry point and silent resource observations
+- `mantra`: troubleshooting entry point
 - `onus`: commit/PR conventions and GitHub, JIRA, and Azure DevOps work-item integration
 - `agent-artifex`: guidance for designing and testing AI services
 - `comitatus`: herdr orchestration workflows
-- `stilus`: isolated fresh-reader perception tests
+- `stilus`: prose clarity reminder and isolated fresh-reader perception tests
 - `modus`: optional drafting/refinement of enhancements, bugs, and tasks for human readers
 - `vernaculus`: delegating well-specified coding work to a locally hosted model over MCP
 
@@ -33,12 +33,12 @@ The repository is an npm workspace using CommonJS and targets Node.js 24. The ro
 - `.agents/skills/`: skills shared across hosts that read the `.agents` convention, currently Codex
 - `.codex/`: Codex session hooks and the project-level feature flag that enables them
 
-Not every plugin uses every directory. `agent-artifex`, `stilus`, and `modus` are primarily prompt/documentation plugins and currently have no Jest suites.
+Not every plugin uses every directory. `mantra`, `agent-artifex`, `stilus`, and `modus` are primarily prompt/documentation plugins and currently have no Jest suites.
 
 ## Working principles
 
 - Inspect the nearest README, tests, and existing implementation before changing a plugin.
-- Keep concepts in their owning plugin. Session storage belongs to `memento`; resource observation to `mantra`; tracker integration to `onus`; herdr transport to `comitatus`; AI-service references to `agent-artifex`; fresh-reader isolation to `stilus`; human work-item refinement to `modus`; local-model integration to `vernaculus`. Project and user instructions own the workflow.
+- Keep concepts in their owning plugin. Session storage belongs to `memento`; the troubleshooting entry point to `mantra`; tracker integration to `onus`; herdr transport to `comitatus`; AI-service references to `agent-artifex`; prose clarity reminders and fresh-reader isolation to `stilus`; human work-item refinement to `modus`; local-model integration to `vernaculus`. Project and user instructions own the workflow.
 - Prefer cross-references to duplicated guidance. Each behavior should have one source of truth.
 - Treat this repository as self-referential: source files here are not necessarily the installed plugin instances active in the current agent session. Source changes do not take effect until a plugin is rebuilt/reinstalled.
 - Do not edit generated `memento/lib/shared.js` or `onus/lib/shared.js` directly. Edit `shared/index.js`, then run `npm run build`.
@@ -65,7 +65,6 @@ Run a focused suite while developing:
 ```bash
 npm run test:scripts
 npm run test:shared
-npm run test:mantra
 npm run test:memento
 npm run test:onus
 npm run test:comitatus
