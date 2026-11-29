@@ -1,7 +1,7 @@
 {
   "name": "memento",
-  "version": "0.7.0",
-  "description": "Branch-based session management for coding agents, auto-injected through hooks",
+  "version": "1.0.0",
+  "description": "Optional persistent sessions with path resolution and legacy compatibility",
   "author": {
     "name": "David Puglielli"
   },

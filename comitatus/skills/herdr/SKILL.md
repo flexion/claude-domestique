@@ -16,7 +16,7 @@ herdr is a terminal multiplexer for coding agents. The `herdr` binary is on your
 | --- | --- |
 | herdr | Terminal input, agent identity, startup, readiness and state waits, prompt submission and its serialization |
 | git | Branches, worktrees, fetches, merges |
-| this skill | Decisions and sequencing: roster, naming, the message protocol, launch and teardown order, what counts as evidence |
+| this skill | Native command usage, transport behavior, and the message protocol |
 
 For flags, run `herdr <family> --help` (for example `herdr agent prompt --help`). The help text is authoritative and this skill does not repeat it.
 
@@ -63,13 +63,11 @@ herdr nests **repo -> worktree -> workspace -> tab -> pane -> agent**.
 - **cwd is fixed at launch** and stored resolved; on macOS, `/tmp` becomes `/private/tmp`. Compare resolved paths when filtering by cwd.
 - **One repo per herdr session.** `worktree create` targets the session's home repo and must run with the main-checkout workspace as its source.
 
-## Naming
+## Names
 
-You assign only two names:
-- **The member handle:** the next unused call-sign from [reference/names.md](reference/names.md).
-- **The agent's tab label:** `<handle> <glyph>`. The glyph is ◆ for claude, ◇ for codex and ⬨ for opencode, and shows the agent kind, not the model. To show a role, use `<handle>-<role> <glyph>`, for example `jay-verify ◇`. The handle stays `jay`; the role is label text only.
-
-Leave workspace labels at herdr's defaults: the worktree directory name, or the repo name for the main checkout. Handles are type-agnostic and phonetically distinct, so they survive a relaunch on another model. A later `agent rename` does not update the tab label, so run `herdr tab rename` to keep them in step.
+Handles are globally unique. A later `agent rename` does not update the tab
+label; `herdr tab rename` is a separate operation. Naming style and roles belong
+to the consuming project.
 
 ## Launch one agent
 
@@ -148,33 +146,13 @@ For an existing branch, the commands differ:
 - **The worktree exists:** `herdr worktree open --branch <b> --no-focus --json`.
 - **The branch has no worktree:** `git worktree add <path> <b>`, then `herdr worktree open --path <path> --no-focus --json`.
 
-## Paired worktrees: one workbench, one application
+## Transport limits
 
-A project can keep its agents in a workbench worktree and give them access to a separate application worktree. The workbench holds the plans, sessions and task notes; the application holds the source. The project's own guidance owns this topology. The generic pattern is:
-
-1. Create or open the workbench worktree with herdr. Its workspace is the herd's only workspace.
-2. Create the application worktree with plain git: `git -C <app-repo> worktree add <app-path> -b <branch> <base>`. It needs no herdr workspace.
-3. Launch every agent in the workbench workspace with `--cwd <workbench-path>`, and grant the application path:
-   - claude: `-- --add-dir <app-path>`
-   - codex: `-- --add-dir <app-path>`
-4. Name both paths in the briefing, along with which agent writes in the application tree.
-
-Do not open a second herdr workspace for the application worktree. The agents stay in one roster in one workspace, and nothing requires one worktree per task.
-
-## Rules for multi-agent work
-
-- **One writer per tree.** An agent writes only where its task says. Anything another tree needs goes to that tree's owner as a message.
-- **A timeout or stall is not proof of non-delivery, and an accepted prompt is not proof of processing.** The interpretation table is in [reference/protocol.md](reference/protocol.md#reading-a-send-result). Never resend blind.
-- **Idle, a finished wait, an echo in the pane, or a commit is not completion.** Completion is the agent's reply plus the stated criteria checked: tests run, evidence read.
-- **Durable content goes in files.** A message is typed into a terminal and is not stored by herdr. Put briefs, findings and decisions in a file in the shared worktree, and send a one-line message naming the path.
-- **Integrate in a stated order, in the target tree, by its owner.**
-  - Start from a clean tree and index.
-  - Merge one branch at a time.
-  - On a conflict, the target tree's owner resolves it or runs `git merge --abort`.
-- **Cleanup adjudicates; it does not sweep.**
-  1. Before removing a worktree or branch, read `git -C <tree> status --short` and `git log <target>..<branch>`.
-  2. Integrate, preserve or discard each piece, and say in one line what you discard and why.
-  3. Use `--force` and `git branch -D` only for that named discard.
+A timeout or stall does not establish non-delivery; inspect the native result
+using the table in [reference/protocol.md](reference/protocol.md#reading-a-send-result).
+Idle/done state does not establish that a particular request was processed.
+Native terminal prompts are not a durable message store; the mail skill supplies
+durable mailboxes. The project owns file ownership, integration, and completion.
 
 ## Teardown
 

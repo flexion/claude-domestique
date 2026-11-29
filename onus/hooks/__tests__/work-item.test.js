@@ -16,7 +16,6 @@ const {
   saveWorkItemCache,
   extractIssueFromBranch,
   detectPlatform,
-  getCommitFormat,
   getCachedWorkItem,
   createPlaceholderWorkItem,
   formatWorkItemContext,
@@ -116,39 +115,6 @@ describe('onus work-item hook', () => {
       expect(detectPlatform('123', undefined)).toBe('github');
       expect(detectPlatform('123', 'gitlab')).toBe('github');
       expect(detectPlatform('123', 'toString')).toBe('github');
-    });
-  });
-
-  describe('getCommitFormat', () => {
-    it('returns string format as-is', () => {
-      expect(getCommitFormat('{number} - {description}')).toBe('{number} - {description}');
-    });
-
-    it('extracts issue format from object', () => {
-      const objFormat = {
-        issue: '{number} - {verb} {description}',
-        chore: 'chore - {description}'
-      };
-      expect(getCommitFormat(objFormat, 'issue')).toBe('{number} - {verb} {description}');
-      expect(getCommitFormat(objFormat, 'chore')).toBe('chore - {description}');
-    });
-
-    it('defaults to issue format when type not specified', () => {
-      const objFormat = {
-        issue: 'issue format',
-        chore: 'chore format'
-      };
-      expect(getCommitFormat(objFormat)).toBe('issue format');
-    });
-
-    it('falls back to issue format when type not found in object', () => {
-      const objFormat = { issue: 'issue format' };
-      expect(getCommitFormat(objFormat, 'unknown')).toBe('issue format');
-    });
-
-    it('returns default format for null/undefined', () => {
-      expect(getCommitFormat(null)).toBe('{number} - {verb} {description}');
-      expect(getCommitFormat(undefined)).toBe('{number} - {verb} {description}');
     });
   });
 
@@ -267,7 +233,7 @@ describe('onus work-item hook', () => {
       const formatted = formatWorkItemContext(item, cfg);
       expect(formatted).toContain('Issue details not yet fetched');
       expect(formatted).toContain('/fetch 42');
-      expect(formatted).toContain('Commit format');
+      expect(formatted).not.toContain('Commit format');
     });
 
     it('formats full work item correctly', () => {
@@ -301,18 +267,7 @@ describe('onus work-item hook', () => {
       expect(formatted.length).toBeLessThan(1000);
     });
 
-    it('handles object-style commitFormat', () => {
-      const objectCfg = {
-        ...cfg,
-        commitFormat: {
-          issue: '{number} - {verb} {description}',
-          chore: 'chore - {description}'
-        }
-      };
-      const item = createPlaceholderWorkItem('42', 'github');
-      const formatted = formatWorkItemContext(item, objectCfg);
-      expect(formatted).toContain('42 - {verb} {description}');
-    });
+
   });
 
   describe('loadProjectConfig', () => {
@@ -472,6 +427,30 @@ describe('onus work-item hook', () => {
       expect(savedState()).toMatchObject({ currentIssue: '456', platform: 'azure' });
     });
 
+    it('emits nothing when the branch and configuration are unchanged', () => {
+      branchRepo('feature/123');
+      runHook('SessionStart');
+      expect(runHook('UserPromptSubmit')).toEqual({});
+      expect(runHook('UserPromptSubmit')).toEqual({});
+    });
+
+    it('invalidates the issue when switching to a branch without one', () => {
+      branchRepo('feature/123');
+      runHook('SessionStart');
+      spawnSync('git', ['checkout', '-q', '-b', 'main'], { cwd: tmpDir });
+      expect(contextOf(runHook('UserPromptSubmit'))).toContain('no issue for branch main');
+      expect(runHook('UserPromptSubmit')).toEqual({});
+    });
+
+    it('reports configuration errors once and observes their repair', () => {
+      write('.onus/config.json', '{');
+      runHook('SessionStart');
+      expect(runHook('UserPromptSubmit')).toEqual({});
+      write('.onus/config.json', JSON.stringify({ platform: 'github' }));
+      expect(contextOf(runHook('UserPromptSubmit'))).toContain('configuration error cleared');
+      expect(runHook('UserPromptSubmit')).toEqual({});
+    });
+
     it('keeps state under HOME/.claude/onus', () => {
       runHook('SessionStart');
 
@@ -496,8 +475,8 @@ describe('onus work-item hook', () => {
       expect(DEFAULT_CONFIG.cacheFile).toBeDefined();
       expect(DEFAULT_CONFIG.configFile).toBeDefined();
       expect(DEFAULT_CONFIG.branchPatterns).toBeInstanceOf(Array);
-      expect(DEFAULT_CONFIG.commitFormat).toBeDefined();
-      expect(DEFAULT_CONFIG.branchFormat).toBeDefined();
+      expect(DEFAULT_CONFIG).not.toHaveProperty('commitFormat');
+      expect(DEFAULT_CONFIG).not.toHaveProperty('branchFormat');
     });
   });
 

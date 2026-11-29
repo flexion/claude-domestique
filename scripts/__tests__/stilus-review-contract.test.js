@@ -42,9 +42,6 @@ const ORCHESTRATOR_PHRASES = [
   'Generate a new UUID v4 request ID and a new UUID v4 isolation canary',
   'new for every pass',
   'Validate the attestation before reading or using the summary',
-  'omitted from aggregation',
-  'neither raises nor lowers',
-  'never counted as a pass',
   ...FAIL_CLOSED_REASONS,
 ];
 
@@ -156,8 +153,8 @@ function paragraphs(text) {
 
 function sentences(paragraph) {
   return paragraph
-    .split('\n')
-    .reduce((parts, line) => parts.concat(line.split(/(?<=[.!?])\s+/)), [])
+    .replace(/\n/g, ' ')
+    .split(/(?<=[.!?])\s+/)
     .map(part => part.trim())
     .filter(Boolean);
 }
@@ -286,9 +283,8 @@ test('the shared flow validates the attestation before the summary is read or us
 test('the shared flow keeps the approved attestation object and the report format', () => {
   const flow = body(REVIEWING_CONTEXT);
   expect(firstJsonBlock(flow)).toEqual(APPROVED_ATTESTATION);
-  expect(normalize(flow)).toContain('AI perception: <PASS/FAIL/mirror/UNAVAILABLE>');
-  expect(flow).toContain('## Report format');
-  expect(flow).toContain('Overall verdict:');
+  expect(flow).toContain('AI perception: UNAVAILABLE');
+  expect(flow).toContain('not independent proof of isolation');
 });
 
 test.each([
@@ -312,4 +308,7 @@ test('the fallback detector separates a permitted fallback from a prohibited one
   const prohibition =
     'Delegate review-summary to a fresh context. Never fall back to the current context.';
   expect(currentContextFallbacks(prohibition)).toEqual([]);
+  expect(currentContextFallbacks(
+    'Delegate review-summary to a fresh context. Never fall back to the\ncurrent context.'
+  )).toEqual([]);
 });

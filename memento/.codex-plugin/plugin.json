@@ -1,7 +1,7 @@
 {
   "name": "memento",
-  "version": "0.7.0",
-  "description": "Branch-based session persistence and work resumption",
+  "version": "1.0.0",
+  "description": "Optional persistent sessions with path resolution and legacy compatibility",
   "author": {
     "name": "David Puglielli"
   },
@@ -17,8 +17,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Memento",
-    "shortDescription": "Persist work context across sessions",
-    "longDescription": "Tracks branch-based session state, restores context, and keeps implementation progress available across conversations.",
+    "shortDescription": "Optional persistent sessions with path resolution and legacy compatibility",
+    "longDescription": "Optional persistent sessions with path resolution and legacy compatibility",
     "developerName": "Flexion",
     "category": "Productivity",
     "capabilities": [
@@ -27,8 +27,8 @@
     ],
     "websiteURL": "https://github.com/flexion/claude-domestique/tree/main/memento",
     "defaultPrompt": [
-      "Resume work from the current branch session.",
-      "Start a new branch-based work session."
+      "Locate the current branch session.",
+      "Record this handoff in a session."
     ]
   }
 }

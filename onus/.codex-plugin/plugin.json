@@ -1,7 +1,7 @@
 {
   "name": "onus",
-  "version": "0.6.0",
-  "description": "Work-item, commit, and pull-request automation",
+  "version": "1.0.0",
+  "description": "Project-configured commits, pull requests, and GitHub, JIRA, and Azure DevOps work-item integration",
   "author": {
     "name": "David Puglielli"
   },
@@ -9,29 +9,28 @@
   "homepage": "https://github.com/flexion/claude-domestique/tree/main/onus",
   "license": "MIT",
   "keywords": [
-    "issues",
     "work-items",
-    "commits",
-    "pull-requests",
     "github",
-    "jira"
+    "jira",
+    "azure"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Onus",
-    "shortDescription": "Automate work-item delivery workflows",
-    "longDescription": "Fetches and updates work items, validates acceptance criteria, and guides commits and pull requests.",
+    "shortDescription": "Commits, pull requests, and tracker integration",
+    "longDescription": "Project-configured commits, pull requests, and GitHub, JIRA, and Azure DevOps work-item integration",
     "developerName": "Flexion",
     "category": "Developer Tools",
     "capabilities": [
-      "Manage work items",
-      "Create commits",
-      "Create pull requests"
+      "Commit conventions",
+      "Pull requests",
+      "Tracker integration"
     ],
     "websiteURL": "https://github.com/flexion/claude-domestique/tree/main/onus",
     "defaultPrompt": [
-      "Fetch the work item for my current branch.",
-      "Validate this change and prepare its commit."
+      "Fetch work item 42.",
+      "Create a commit using this project's format.",
+      "Create a pull request using this project's template."
     ]
   }
 }

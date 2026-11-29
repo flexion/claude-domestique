@@ -8,50 +8,50 @@
     {
       "name": "memento",
       "source": "./memento",
-      "description": "Session persistence - persist context across conversation resets with branch-based session tracking",
-      "version": "0.7.0"
+      "description": "Optional persistent sessions with path resolution and legacy compatibility",
+      "version": "1.0.0"
     },
     {
       "name": "mantra",
       "source": "./mantra",
-      "description": "Behavioral skills, recurring guidance, and automatic resource observations for Claude Code and Codex",
-      "version": "0.12.0"
+      "description": "On-demand troubleshooting entry point",
+      "version": "1.0.0"
     },
     {
       "name": "onus",
       "source": "./onus",
-      "description": "Work-item automation - fetches issues, generates commits/PRs, syncs progress",
-      "version": "0.6.0"
+      "description": "Project-configured commits, pull requests, and GitHub, JIRA, and Azure DevOps work-item integration",
+      "version": "1.0.0"
     },
     {
       "name": "agent-artifex",
       "source": "./agent-artifex",
-      "description": "Agent Artifex - designing and testing MCP servers, agents, chatbots, and tool-calling systems",
-      "version": "0.2.1"
+      "description": "Specialized AI-service design and evaluation references",
+      "version": "1.0.0"
     },
     {
       "name": "comitatus",
       "source": "./comitatus",
       "description": "herdr orchestration workflows, local agent mail and headless Teams chat messaging for Claude Code and Codex",
-      "version": "2.4.2"
+      "version": "3.0.0"
     },
     {
       "name": "stilus",
       "source": "./stilus",
-      "description": "Writing tools - remove AI slop, preserve project voice, and review prose for correctness and reader perception",
-      "version": "0.2.0"
+      "description": "Prose clarity reminder and isolated fresh-reader perception tests",
+      "version": "1.0.0"
     },
     {
       "name": "modus",
       "source": "./modus",
-      "description": "Completion - carry a work item through to working behavior and judge when it is finished, without a separate definition-of-done artifact",
-      "version": "0.5.0"
+      "description": "Draft and refine enhancements, bugs, and tasks using project formats or brief defaults",
+      "version": "1.0.0"
     },
     {
       "name": "vernaculus",
       "source": "./vernaculus",
       "description": "Vernaculus - delegating well-specified coding work to a locally hosted model over MCP",
-      "version": "0.2.1"
+      "version": "1.0.0"
     }
   ]
 }

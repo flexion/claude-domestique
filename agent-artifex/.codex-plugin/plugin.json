@@ -1,7 +1,7 @@
 {
   "name": "agent-artifex",
-  "version": "0.2.1",
-  "description": "Evidence-based workflows for designing and testing MCP servers, agents, chatbots, and tool-calling systems",
+  "version": "1.0.0",
+  "description": "Specialized AI-service design and evaluation references",
   "author": {
     "name": "Flexion",
     "url": "https://github.com/flexion"
@@ -21,8 +21,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Agent Artifex",
-    "shortDescription": "Design and test reliable AI services",
-    "longDescription": "Evidence-based workflows for designing, assessing, improving, and testing MCP servers, agents, chatbots, and tool-calling systems.",
+    "shortDescription": "Specialized AI-service design and evaluation references",
+    "longDescription": "Specialized AI-service design and evaluation references",
     "developerName": "Flexion",
     "category": "Developer Tools",
     "capabilities": [
