@@ -1,7 +1,7 @@
 {
   "name": "@claude-domestique/onus",
-  "version": "0.6.0",
-  "description": "Work-item automation for Claude Code and Codex",
+  "version": "1.0.0",
+  "description": "Configured GitHub, JIRA, and Azure DevOps work-item integration",
   "main": "index.js",
   "scripts": {
     "test": "jest",

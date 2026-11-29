@@ -1,7 +1,7 @@
 {
   "name": "modus",
-  "version": "0.5.0",
-  "description": "Carries a work item through to working behavior and judges when it is finished, with guidance on tests, checks, refactoring, and review",
+  "version": "1.0.0",
+  "description": "Refine an existing work item into a human-readable agreement with clear criteria and owned open questions",
   "author": {
     "name": "David Puglielli"
   },
@@ -9,29 +9,25 @@
   "homepage": "https://github.com/flexion/claude-domestique/tree/main/modus",
   "license": "MIT",
   "keywords": [
-    "completion",
-    "stopping-rule",
     "work-items",
-    "verification",
-    "code-review",
-    "test-quality"
+    "requirements",
+    "refinement"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Modus",
-    "shortDescription": "Know when a work item is finished",
-    "longDescription": "Carries the requested outcome through to working behavior, deciding what remains necessary from the request, the repository, and observed results. Covers what makes a test evidence, when to trust an executable check, when refactoring earns its place, and when a review has found enough to stop.",
+    "shortDescription": "Refine a work item for a human reader",
+    "longDescription": "Refine an existing work item into a human-readable agreement with clear criteria and owned open questions",
     "developerName": "Flexion",
     "category": "Developer Tools",
     "capabilities": [
-      "Judge when requested work is finished",
-      "Write tests that distinguish correct from incorrect",
-      "Stop a review without leaving defects unresolved"
+      "Clarify work items",
+      "Draft acceptance criteria"
     ],
     "websiteURL": "https://github.com/flexion/claude-domestique/tree/main/modus",
     "defaultPrompt": [
-      "Implement this work item and tell me when it is actually done.",
-      "Is this finished, or is there a real gap left?"
+      "Refine this ticket for a human reader.",
+      "Resolve the named blockers in this work item."
     ]
   }
 }

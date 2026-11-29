@@ -1,7 +1,7 @@
 {
   "name": "@claude-domestique/agent-artifex",
-  "version": "0.2.1",
-  "description": "Evidence-based design and testing guidance for AI services",
+  "version": "1.0.0",
+  "description": "Specialized AI-service design and evaluation references",
   "private": true,
   "repository": {
     "type": "git",

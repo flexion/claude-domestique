@@ -1,7 +1,7 @@
 {
   "name": "stilus",
-  "version": "0.2.0",
-  "description": "Prose editing and review workflows for correctness, voice, and reader perception",
+  "version": "1.0.0",
+  "description": "Isolated fresh-reader perception tests for prose",
   "author": {
     "name": "Flexion"
   },
@@ -9,27 +9,23 @@
   "homepage": "https://github.com/flexion/claude-domestique/tree/main/stilus",
   "license": "MIT",
   "keywords": [
-    "writing",
-    "editing",
     "prose",
-    "voice",
-    "deslop"
+    "perception",
+    "isolation"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Stilus",
-    "shortDescription": "Edit and review clear human prose",
-    "longDescription": "Removes AI slop and reviews prose for correctness, voice, human readability, and whether the intended point survives.",
+    "shortDescription": "Isolated fresh-reader perception tests for prose",
+    "longDescription": "Isolated fresh-reader perception tests for prose",
     "developerName": "Flexion",
     "category": "Writing",
     "capabilities": [
-      "Edit prose",
-      "Review writing"
+      "Blind reader test"
     ],
     "websiteURL": "https://github.com/flexion/claude-domestique/tree/main/stilus",
     "defaultPrompt": [
-      "Remove AI slop from this prose without changing its facts.",
-      "Review this writing for correctness, voice, and reader perception."
+      "Test what a fresh reader understands from this prose."
     ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "mantra",
-  "version": "0.12.0",
-  "description": "Behavioral skills, recurring guidance, and automatic resource observations for Claude Code and Codex",
+  "version": "1.0.0",
+  "description": "Silent, coverage-labelled resource observations for Claude Code and Codex",
   "author": {
     "name": "David Puglielli"
   },
@@ -9,27 +9,21 @@
   "homepage": "https://github.com/flexion/claude-domestique/tree/main/mantra",
   "license": "MIT",
   "keywords": [
-    "behavior",
-    "assessment",
-    "debugging",
-    "rules"
+    "resources",
+    "observability"
   ],
-  "skills": "./skills/",
   "interface": {
     "displayName": "Mantra",
-    "shortDescription": "Evidence-responsive assessment and scoped action",
-    "longDescription": "Supports sound assessment, proportionate troubleshooting, retained authorization, and discussion pauses, with automatic resource observations and periodic reflection.",
+    "shortDescription": "Silent, coverage-labelled resource observations for Claude Code and Codex",
+    "longDescription": "Silent, coverage-labelled resource observations for Claude Code and Codex",
     "developerName": "Flexion",
     "category": "Developer Tools",
     "capabilities": [
-      "Analyze",
-      "Debug",
-      "Author rules"
+      "Resource observation"
     ],
     "websiteURL": "https://github.com/flexion/claude-domestique/tree/main/mantra",
     "defaultPrompt": [
-      "Assess this proposal critically before I implement it.",
-      "Troubleshoot this failure using evidence relevant to the next action."
+      "Inspect the collected resource snapshot."
     ]
   },
   "hooks": "./hooks/codex.json"

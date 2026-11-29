@@ -1,16 +1,12 @@
 #!/usr/bin/env node
-/** Automatic, coverage-labelled resource observations and periodic reflection. */
+/** Silent, coverage-labelled resource collection for both hosts. */
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const { performance } = require('perf_hooks');
 const { normalize, summarize } = require('../lib/resources');
-const { renderObservation, INJECT_GUIDANCE } = require('../lib/resource-inject');
 
-const { REFLECTION } = require('./behavior');
-
-const REFLECTION_INTERVAL_MS = 5 * 60 * 1000;
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_INPUT_BYTES = 1024 * 1024;
@@ -19,7 +15,7 @@ function paths(host, runId, options = {}) {
   const directory = options.directory || path.join(os.homedir(), '.cache', 'claude-domestique', 'mantra', 'resources');
   if (!path.isAbsolute(directory)) throw new Error('Resource directory must be absolute');
   const key = crypto.createHash('sha256').update(JSON.stringify([host, runId])).digest('hex');
-  return { directory, journal: path.join(directory, `${key}.jsonl`), snapshot: path.join(directory, `${key}.json`), checkpoint: path.join(directory, `${key}.checkpoint`) };
+  return { directory, journal: path.join(directory, `${key}.jsonl`), snapshot: path.join(directory, `${key}.json`) };
 }
 
 function readBounded(file) {
@@ -110,74 +106,9 @@ function prune(directory) {
   }
 }
 
-function saveCheckpoint(file, now) {
-  const temporary = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
-  try {
-    fs.writeFileSync(temporary, String(now), { mode: 0o600 });
-    fs.renameSync(temporary, file);
-  } finally {
-    try { fs.unlinkSync(temporary); } catch { /* Already renamed or unavailable. */ }
-  }
-}
-
-function checkpoint(input, options, reset) {
-  const file = paths(options.host, input.session_id, options).checkpoint;
-  const now = Date.now();
-  try {
-    let previous;
-    try { previous = Number(fs.readFileSync(file, 'utf8')); } catch { /* First receipt. */ }
-    if (reset || !Number.isFinite(previous) || now < previous) {
-      saveCheckpoint(file, now);
-      return false;
-    }
-    // Immutable claims form a chain from the last observed checkpoint. A
-    // concurrent pointer write may lag, but following published claims recovers
-    // the latest time without deleting or releasing another process's lock.
-    while (now - previous >= REFLECTION_INTERVAL_MS) {
-      const claim = `${file}.${previous}.claim`;
-      let next;
-      try { next = Number(fs.readFileSync(claim, 'utf8')); }
-      catch (error) { if (error.code !== 'ENOENT') return false; }
-      if (Number.isFinite(next)) {
-        if (next <= previous) return false;
-        previous = next;
-        continue;
-      }
-      // Publish a fully written receipt with an exclusive hard link. A crash
-      // after publication leaves a usable claim, not an abandoned shared lock.
-      const temporary = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
-      try {
-        fs.writeFileSync(temporary, String(now), { mode: 0o600 });
-        fs.linkSync(temporary, claim);
-      } catch { return false; }
-      finally { try { fs.unlinkSync(temporary); } catch { /* Best-effort cleanup. */ } }
-      // Pointer updates are only an optimization: the published claim is final.
-      try { saveCheckpoint(file, now); } catch { /* A later reader follows the claim. */ }
-      return true;
-    }
-  } catch { /* Resource context remains available if cadence storage fails. */ }
-  return false;
-}
-
 function processInput(input, options = {}) {
-  const report = collect(input, options);
-  if (!report) return {};
-  const event = input.hook_event_name;
-  let context = '';
-  if (event === 'SessionStart' || event === 'UserPromptSubmit') checkpoint(input, options, true);
-  if (event === 'SessionStart' && input.source !== 'resume') context = INJECT_GUIDANCE;
-  // Collection still runs on every event; injection rides the five-minute
-  // reflection alone. The observation used to accompany every prompt and every
-  // tool result, which is where a measurement nobody asked for turns into the
-  // most recent thing read before acting.
-  const reflectionEvents = report.host === 'codex'
-    ? ['PostToolUse']
-    : ['PostToolUse', 'PostToolUseFailure'];
-  if (reflectionEvents.includes(event) && checkpoint(input, options, false)) {
-    const observation = renderObservation(report);
-    context = observation ? `${observation}\n\n${REFLECTION}` : REFLECTION;
-  }
-  return context ? { hookSpecificOutput: { hookEventName: event, additionalContext: context } } : {};
+  collect(input, options);
+  return {};
 }
 
 if (require.main === module) {
@@ -203,4 +134,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { collect, readSnapshot, processInput, MAX_BYTES, REFLECTION_INTERVAL_MS };
+module.exports = { collect, readSnapshot, processInput, MAX_BYTES };

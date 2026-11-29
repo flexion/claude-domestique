@@ -19,137 +19,6 @@ describe('shared module', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  describe('findFiles', () => {
-    it('returns empty array for non-existent directory', () => {
-      expect(shared.findFiles('/nonexistent', '.md')).toEqual([]);
-    });
-
-    it('finds files with specified extension', () => {
-      fs.writeFileSync(path.join(tmpDir, 'a.md'), 'content');
-      fs.writeFileSync(path.join(tmpDir, 'b.md'), 'content');
-      fs.writeFileSync(path.join(tmpDir, 'c.txt'), 'content');
-
-      const files = shared.findFiles(tmpDir, '.md');
-      expect(files).toHaveLength(2);
-      expect(files[0]).toContain('a.md');
-      expect(files[1]).toContain('b.md');
-    });
-
-    it('returns sorted files', () => {
-      fs.writeFileSync(path.join(tmpDir, 'z.md'), 'content');
-      fs.writeFileSync(path.join(tmpDir, 'a.md'), 'content');
-
-      const files = shared.findFiles(tmpDir, '.md');
-      expect(path.basename(files[0])).toBe('a.md');
-      expect(path.basename(files[1])).toBe('z.md');
-    });
-  });
-
-  describe('findMdFiles', () => {
-    it('finds markdown files', () => {
-      fs.writeFileSync(path.join(tmpDir, 'test.md'), 'content');
-      const files = shared.findMdFiles(tmpDir);
-      expect(files).toHaveLength(1);
-      expect(files[0]).toContain('test.md');
-    });
-  });
-
-  describe('findYmlFiles', () => {
-    it('finds yaml files', () => {
-      fs.writeFileSync(path.join(tmpDir, 'test.yml'), 'content');
-      const files = shared.findYmlFiles(tmpDir);
-      expect(files).toHaveLength(1);
-      expect(files[0]).toContain('test.yml');
-    });
-  });
-
-  describe('extractFrontmatter', () => {
-    it('extracts frontmatter from content', () => {
-      const content = '---\nkey: value\n---\n\nBody content';
-      expect(shared.extractFrontmatter(content)).toBe('key: value');
-    });
-
-    it('returns null for content without frontmatter', () => {
-      const content = 'Just some text';
-      expect(shared.extractFrontmatter(content)).toBeNull();
-    });
-  });
-
-  describe('readContextFiles', () => {
-    it('reads and concatenates files with headers', () => {
-      fs.writeFileSync(path.join(tmpDir, 'a.yml'), 'content: a');
-      fs.writeFileSync(path.join(tmpDir, 'b.yml'), 'content: b');
-
-      const files = [
-        path.join(tmpDir, 'a.yml'),
-        path.join(tmpDir, 'b.yml')
-      ];
-      const content = shared.readContextFiles(files);
-
-      expect(content).toContain('### a.yml');
-      expect(content).toContain('content: a');
-      expect(content).toContain('### b.yml');
-      expect(content).toContain('content: b');
-    });
-
-    it('extracts frontmatter only when option is set', () => {
-      fs.writeFileSync(path.join(tmpDir, 'test.md'), '---\nfrontmatter: yes\n---\n\nBody');
-
-      const files = [path.join(tmpDir, 'test.md')];
-      const content = shared.readContextFiles(files, { frontmatterOnly: true });
-
-      expect(content).toContain('frontmatter: yes');
-      expect(content).not.toContain('Body');
-    });
-
-    it('skips unreadable files', () => {
-      const files = ['/nonexistent/file.yml'];
-      const content = shared.readContextFiles(files);
-      expect(content).toBe('');
-    });
-  });
-
-  describe('loadPluginContext', () => {
-    it('loads rules and context files', () => {
-      // Create rules
-      const rulesDir = path.join(tmpDir, 'rules');
-      fs.mkdirSync(rulesDir);
-      fs.writeFileSync(path.join(rulesDir, 'behavior.md'), '---\nrule: test\n---');
-
-      // Create context
-      const contextDir = path.join(tmpDir, 'context');
-      fs.mkdirSync(contextDir);
-      fs.writeFileSync(path.join(contextDir, 'git.yml'), 'git: config');
-
-      const result = shared.loadPluginContext(tmpDir);
-
-      expect(result.files).toContain('behavior');
-      expect(result.files).toContain('git');
-      expect(result.content).toContain('rule: test');
-      expect(result.content).toContain('git: config');
-      expect(result.tokens).toBeGreaterThan(0);
-    });
-
-    it('returns empty content when no files exist', () => {
-      const result = shared.loadPluginContext(tmpDir);
-
-      expect(result.files).toHaveLength(0);
-      expect(result.content).toBe('');
-      expect(result.tokens).toBe(0);
-    });
-
-    it('includes companion dir when context md files exist', () => {
-      const contextDir = path.join(tmpDir, 'context');
-      fs.mkdirSync(contextDir);
-      fs.writeFileSync(path.join(contextDir, 'example.md'), 'detailed content');
-
-      const result = shared.loadPluginContext(tmpDir);
-
-      expect(result.companionDir).toBe(contextDir);
-      expect(result.content).toContain('Companion Docs');
-    });
-  });
-
   describe('state management', () => {
     it('getStateFile returns correct path', () => {
       const stateFile = shared.getStateFile('TestPlugin');
@@ -242,181 +111,32 @@ describe('shared module', () => {
     });
   });
 
-  describe('estimateTokens', () => {
-    it('returns 0 for empty content', () => {
-      expect(shared.estimateTokens('')).toBe(0);
-      expect(shared.estimateTokens(null)).toBe(0);
-    });
-
-    it('estimates tokens based on word count', () => {
-      const content = 'one two three four five'; // 5 words
-      const tokens = shared.estimateTokens(content);
-      expect(tokens).toBe(7); // 5 * 1.3 = 6.5, rounded up to 7
-    });
-  });
-
-  describe('processSessionStart', () => {
-    it('loads context and returns structured response', () => {
-      const rulesDir = path.join(tmpDir, 'rules');
-      fs.mkdirSync(rulesDir);
-      fs.writeFileSync(path.join(rulesDir, 'test.md'), '---\nrule: yes\n---');
-
+  describe('mechanical hook dispatch', () => {
+    it('does not load project or plugin instructions', () => {
+      fs.mkdirSync(path.join(tmpDir, 'rules'));
+      fs.writeFileSync(path.join(tmpDir, 'rules', 'policy.md'), 'UNREQUESTED POLICY');
       const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-      const input = { cwd: tmpDir, source: 'startup' };
-
-      const result = shared.processSessionStart(config, input);
-
-      expect(result.systemMessage).toContain('Test:');
-      expect(result.hookSpecificOutput.hookEventName).toBe('SessionStart');
-      expect(result.hookSpecificOutput.files).toContain('test');
+      const result = shared.processSessionStart(config, { cwd: tmpDir });
+      expect(shared.serializeHookOutput(result)).toEqual({});
     });
 
-    it('calls onSessionStart callback when provided', () => {
-      const config = {
-        pluginName: 'Test',
-        pluginRoot: tmpDir,
-        homeDir: tmpDir,
-        onSessionStart: (input, base) => ({
-          statusLine: 'Custom status',
-          additionalContext: 'Custom context'
-        })
-      };
-      const input = { cwd: tmpDir };
-
-      const result = shared.processSessionStart(config, input);
-
-      expect(result.systemMessage).toBe('Custom status');
-      expect(result.hookSpecificOutput.additionalContext).toContain('Custom context');
-    });
-
-    it('states the precedence reminder once, at session start', () => {
-      const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-
-      const started = shared.processSessionStart(config, { cwd: tmpDir });
-      const prompted = shared.processUserPromptSubmit(config, { cwd: tmpDir });
-
-      expect(started.hookSpecificOutput.additionalContext).toContain('Precedence:');
-      expect(prompted.hookSpecificOutput.additionalContext).not.toContain('Precedence:');
-    });
-
-    it('adds reloaded indicator for compact source', () => {
-      const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-      const input = { cwd: tmpDir, source: 'compact' };
-
-      const result = shared.processSessionStart(config, input);
-
-      expect(result.systemMessage).toContain('reloaded');
-    });
-
-    it('adds resumed indicator for resume source', () => {
-      const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-      const input = { cwd: tmpDir, source: 'resume' };
-
-      const result = shared.processSessionStart(config, input);
-
-      expect(result.systemMessage).toContain('resumed');
-    });
-  });
-
-  describe('processUserPromptSubmit', () => {
-    // A prompt no longer touches any state file: the counter that needed one
-    // was removed once nothing read it.
-    it('writes nothing to disk', () => {
-      const realStateFile = shared.getStateFile('Test');
-      const before = fs.existsSync(realStateFile)
-        ? fs.readFileSync(realStateFile, 'utf8')
-        : null;
-
-      const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-      shared.processUserPromptSubmit(config, { cwd: tmpDir });
-
-      const after = fs.existsSync(realStateFile)
-        ? fs.readFileSync(realStateFile, 'utf8')
-        : null;
-      expect(after).toBe(before);
-      expect(fs.existsSync(path.join(tmpDir, '.claude', 'test-state.json'))).toBe(false);
-    });
-
-    it('returns a status line that carries no counter', () => {
-      const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-
-      const first = shared.processUserPromptSubmit(config, { cwd: tmpDir });
-      const second = shared.processUserPromptSubmit(config, { cwd: tmpDir });
-
-      expect(first.systemMessage).toBe('📍 Test ✓');
-      expect(second.systemMessage).toBe(first.systemMessage);
-      expect(first.hookSpecificOutput).not.toHaveProperty('promptCount');
-      expect(first.hookSpecificOutput.additionalContext).not.toMatch(/#\d/);
-    });
-
-    it('calls onUserPromptSubmit callback when provided', () => {
-      const config = {
-        pluginName: 'Test',
-        pluginRoot: tmpDir,
-        homeDir: tmpDir,
-        onUserPromptSubmit: (input, base) => ({
-          additionalContext: 'Custom prompt context',
-          extra: { custom: true }
-        })
-      };
-      const input = { cwd: tmpDir };
-
-      const result = shared.processUserPromptSubmit(config, input);
-
-      expect(result.hookSpecificOutput.additionalContext).toContain('Custom prompt context');
-      expect(result.hookSpecificOutput.custom).toBe(true);
-    });
-
-    // The rule files were re-read and re-injected every tenth prompt. #213
-    // removed that: rules load at session start and again from the skill that
-    // acts on them.
-    it('never re-injects the rule files, however many prompts arrive', () => {
-      const rulesDir = path.join(tmpDir, 'rules');
-      fs.mkdirSync(rulesDir, { recursive: true });
-      fs.writeFileSync(path.join(rulesDir, 'test.md'), '---\nrule: do the thing\n---');
-
-      const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-
-      for (let prompt = 1; prompt <= 25; prompt += 1) {
-        const result = shared.processUserPromptSubmit(config, { cwd: tmpDir });
-        expect(result.hookSpecificOutput.additionalContext).toBe('📍 Test ✓');
+    it('is silent on an ordinary prompt without a changed observation', () => {
+      const config = { pluginName: 'Test', homeDir: tmpDir };
+      for (let i = 0; i < 20; i += 1) {
+        expect(shared.serializeHookOutput(shared.processUserPromptSubmit(config, {}))).toEqual({});
       }
     });
-  });
 
-  describe('processHook', () => {
-    it('routes SessionStart to correct handler', () => {
-      const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-      const input = { hook_event_name: 'SessionStart', cwd: tmpDir };
-
-      const result = shared.processHook(config, input);
-
-      expect(result.hookSpecificOutput.hookEventName).toBe('SessionStart');
-    });
-
-    it('routes UserPromptSubmit to correct handler', () => {
-      const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-      const input = { hook_event_name: 'UserPromptSubmit', cwd: tmpDir };
-
-      const result = shared.processHook(config, input);
-
-      expect(result.hookSpecificOutput.hookEventName).toBe('UserPromptSubmit');
-    });
-
-    it('defaults to UserPromptSubmit for unknown events', () => {
-      const config = { pluginName: 'Test', pluginRoot: tmpDir, homeDir: tmpDir };
-      const input = { cwd: tmpDir };
-
-      const result = shared.processHook(config, input);
-
-      expect(result.hookSpecificOutput.hookEventName).toBe('UserPromptSubmit');
-    });
-  });
-
-  describe('PRECEDENCE_REMINDER', () => {
-    it('is exported and orders project guidance above plugin context', () => {
-      expect(shared.PRECEDENCE_REMINDER).toContain('AGENTS.md/CLAUDE.md');
-      expect(shared.PRECEDENCE_REMINDER).toContain('plugin context');
+    it('delivers observations and preserves internal metadata', () => {
+      const config = {
+        pluginName: 'Test', homeDir: tmpDir,
+        onSessionStart: () => ({ additionalContext: 'Issue: 42', extra: { currentIssue: '42' } }),
+      };
+      const result = shared.processHook(config, { hook_event_name: 'SessionStart' });
+      expect(result.hookSpecificOutput.currentIssue).toBe('42');
+      expect(shared.serializeHookOutput(result)).toEqual({
+        hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: 'Issue: 42' },
+      });
     });
   });
 });

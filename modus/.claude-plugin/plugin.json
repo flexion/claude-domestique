@@ -1,7 +1,7 @@
 {
   "name": "modus",
-  "version": "0.5.0",
-  "description": "Carries a work item through to working behavior and judges when it is finished, with guidance on tests, checks, refactoring, and review",
+  "version": "1.0.0",
+  "description": "Refine an existing work item into a human-readable agreement with clear criteria and owned open questions",
   "author": {
     "name": "David Puglielli"
   },
@@ -9,12 +9,9 @@
   "homepage": "https://github.com/flexion/claude-domestique/tree/main/modus",
   "license": "MIT",
   "keywords": [
-    "completion",
-    "stopping-rule",
     "work-items",
-    "verification",
-    "code-review",
-    "test-quality"
+    "requirements",
+    "refinement"
   ],
   "skills": "./skills/"
 }

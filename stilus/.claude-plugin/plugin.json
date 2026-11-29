@@ -1,7 +1,7 @@
 {
   "name": "stilus",
-  "version": "0.2.0",
-  "description": "Writing tools for coding agents: remove AI slop, preserve project voice, and review prose for correctness and perception.",
+  "version": "1.0.0",
+  "description": "Isolated fresh-reader perception tests for prose",
   "author": {
     "name": "Flexion"
   },
@@ -9,12 +9,9 @@
   "homepage": "https://github.com/flexion/claude-domestique",
   "license": "MIT",
   "keywords": [
-    "writing",
-    "editing",
     "prose",
-    "voice",
-    "deslop",
-    "flexion"
+    "perception",
+    "isolation"
   ],
   "skills": "./skills/"
 }

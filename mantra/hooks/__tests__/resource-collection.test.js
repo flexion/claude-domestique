@@ -89,8 +89,7 @@ test('concurrent hooks preserve every identified tool duration in the journal', 
       try {
         expect(status).toBe(0);
         expect(diagnostic).toBe('');
-        // Injection rides the five-minute reflection, which is not due here;
-        // what this test watches is that every receipt still reaches the journal.
+        // Every receipt reaches the journal without model-facing output.
         expect(JSON.parse(output)).toEqual({});
         resolve();
       } catch (error) { reject(error); }
@@ -98,4 +97,12 @@ test('concurrent hooks preserve every identified tool duration in the journal', 
     child.stdin.end(JSON.stringify({ ...input, hook_event_name: 'PostToolUse', tool_use_id: `tool-${index}`, duration_ms: 1 }));
   })));
   expect(collect({ ...input, hook_event_name: 'Stop' }, childOptions).metrics.tool_execution_ms.value).toBe(12);
+});
+
+test.each(['claude', 'codex'])('collection stays silent across lifecycle events on %s', host => {
+  const { processInput } = require('../resources');
+  for (const event of ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SessionEnd']) {
+    expect(processInput({ session_id: 'silent', hook_event_name: event }, { host, directory })).toEqual({});
+  }
+  expect(readSnapshot(host, 'silent', { directory }).run_id).toBe('silent');
 });

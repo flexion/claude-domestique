@@ -1,112 +1,8 @@
-/**
- * @claude-domestique/shared
- *
- * Unified hook handler for all plugins.
- *
- * Plugins provide:
- *   - pluginName: Display name (e.g., 'Mantra')
- *   - pluginRoot: Plugin root directory
- *   - onSessionStart: Optional callback to augment SessionStart response
- *   - onUserPromptSubmit: Optional callback to augment UserPromptSubmit response
- */
+'use strict';
 
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-
-// ============================================================================
-// File Discovery
-// ============================================================================
-
-function findFiles(dirPath, extension) {
-  try {
-    if (!fs.existsSync(dirPath)) return [];
-    return fs.readdirSync(dirPath)
-      .filter(f => f.endsWith(extension))
-      .sort()
-      .map(f => path.join(dirPath, f));
-  } catch {
-    return [];
-  }
-}
-
-function findMdFiles(dirPath) {
-  return findFiles(dirPath, '.md');
-}
-
-function findYmlFiles(dirPath) {
-  return findFiles(dirPath, '.yml');
-}
-
-// ============================================================================
-// Context Loading
-// ============================================================================
-
-function extractFrontmatter(content) {
-  const match = content.match(/^---\n([\s\S]*?)\n---/);
-  return match ? match[1] : null;
-}
-
-function readContextFiles(files, options = {}) {
-  const contents = [];
-  for (const file of files) {
-    try {
-      let content = fs.readFileSync(file, 'utf8');
-      const basename = path.basename(file);
-
-      if (options.frontmatterOnly && file.endsWith('.md')) {
-        const frontmatter = extractFrontmatter(content);
-        if (frontmatter) content = frontmatter;
-      }
-
-      contents.push(`### ${basename}\n${content}`);
-    } catch {
-      // Skip unreadable files
-    }
-  }
-  return contents.join('\n\n');
-}
-
-/**
- * Load all context from a plugin's directories
- * @param {string} pluginRoot - Plugin root directory
- * @returns {object} { content, files, tokens, companionDir }
- */
-function loadPluginContext(pluginRoot) {
-  const rulesDir = path.join(pluginRoot, 'rules');
-  const contextDir = path.join(pluginRoot, 'context');
-
-  const ruleFiles = findMdFiles(rulesDir);
-  const contextFiles = findYmlFiles(contextDir);
-
-  // Build context content
-  const contextParts = [];
-  if (ruleFiles.length > 0) {
-    contextParts.push(readContextFiles(ruleFiles, { frontmatterOnly: true }));
-  }
-  if (contextFiles.length > 0) {
-    contextParts.push(readContextFiles(contextFiles));
-  }
-
-  let content = contextParts.join('\n\n');
-
-  // Companion docs location
-  let companionDir = null;
-  if (fs.existsSync(contextDir) && findMdFiles(contextDir).length > 0) {
-    companionDir = contextDir;
-    content += `\n\n# Companion Docs\nDetailed examples: ${contextDir}`;
-  }
-
-  // Build file list
-  const files = [...ruleFiles, ...contextFiles].map(f => path.basename(f).replace(/\.(md|yml)$/, ''));
-  const tokens = estimateTokens(content);
-
-  return { content, files, tokens, companionDir };
-}
-
-// ============================================================================
-// State Management
-// ============================================================================
 
 function ensureDir(dirPath) {
   try {
@@ -200,153 +96,34 @@ function saveState(filePath, state) {
   }
 }
 
-// ============================================================================
-// Token Estimation
-// ============================================================================
-
-function estimateTokens(content) {
-  if (!content) return 0;
-  const words = content.split(/\s+/).filter(w => w.length > 0);
-  return Math.ceil(words.length * 1.3);
+// Plugins provide observed state, not a second source of project instructions.
+function eventResponse(eventName, augment = {}) {
+  return {
+    ...(augment.statusLine ? { systemMessage: augment.statusLine } : {}),
+    hookSpecificOutput: {
+      hookEventName: eventName,
+      additionalContext: augment.additionalContext || '',
+      ...augment.extra,
+    },
+  };
 }
 
-// ============================================================================
-// Unified Hook Handlers
-// ============================================================================
-
-const PRECEDENCE_REMINDER = 'Precedence: 1) project rules and AGENTS.md/CLAUDE.md, 2) plugin context, 3) default behavior.';
-
-/**
- * Process SessionStart event
- * @param {object} config - Plugin config
- * @param {object} input - Hook input from stdin
- * @returns {object} Hook response
- */
 function processSessionStart(config, input) {
-  const { pluginName, pluginRoot, homeDir } = config;
-
-  pruneStateFiles(path.join(homeDir || os.homedir(), '.claude'), `${pluginName.toLowerCase()}-state-`);
-
-  // Load context from plugin
-  const context = loadPluginContext(pluginRoot);
-
-  // Build status line
-  const source = input.source || 'startup';
-  let statusLine = `📍 ${pluginName}: ${context.files.join(', ') || 'no files'} (~${context.tokens} tokens)`;
-
-  if (source === 'compact') {
-    statusLine += ' (reloaded)';
-  } else if (source === 'resume') {
-    statusLine += ' (resumed)';
-  }
-
-  // Base response
-  let additionalContext = context.content;
-  let extra = {};
-
-  // Allow plugin to augment
-  if (config.onSessionStart) {
-    const augment = config.onSessionStart(input, {
-      statusLine,
-      additionalContext,
-      files: context.files,
-      tokens: context.tokens,
-      companionDir: context.companionDir
-    });
-    if (augment) {
-      if (augment.additionalContext) additionalContext = augment.additionalContext;
-      if (augment.statusLine) statusLine = augment.statusLine;
-      if (augment.extra) extra = augment.extra;
-    }
-  }
-
-  // Precedence reminder: project guidance > plugin > defaults. Stated at the
-  // start of the session, where the rules it orders are loaded, rather than
-  // repeated on every prompt.
-  additionalContext = `${PRECEDENCE_REMINDER}\n${additionalContext}`;
-
-  return {
-    systemMessage: statusLine,
-    hookSpecificOutput: {
-      hookEventName: 'SessionStart',
-      additionalContext,
-      files: context.files,
-      tokens: context.tokens,
-      source,
-      ...extra
-    }
-  };
+  pruneStateFiles(path.join(config.homeDir || os.homedir(), '.claude'), `${config.pluginName.toLowerCase()}-state-`);
+  const augment = config.onSessionStart?.(input, { statusLine: '', additionalContext: '' });
+  return eventResponse('SessionStart', augment || {});
 }
 
-/**
- * Process UserPromptSubmit event
- * @param {object} config - Plugin config
- * @param {object} input - Hook input from stdin
- * @returns {object} Hook response
- */
-// Rules are loaded once, at session start. They were also re-read and injected
-// every tenth prompt, which restated memento's session rules and onus's git and
-// work-item rules - nearly 900 words - in the middle of unrelated work. Each
-// rule now travels with the action it governs: the skills that carry it out
-// read their own rule file when they run.
-// There was also a prompt counter here, written to disk and injected as
-// "#7 ✓" on every prompt. Once the periodic refresh went, nothing read the
-// count, so it was a file write and a line of context per prompt to report its
-// own existence.
 function processUserPromptSubmit(config, input) {
-  const { pluginName } = config;
-  const statusLine = `📍 ${pluginName} ✓`;
-
-  let additionalContext = statusLine;
-  let extra = {};
-
-  // Allow plugin to augment
-  if (config.onUserPromptSubmit) {
-    const augment = config.onUserPromptSubmit(input, { statusLine, additionalContext });
-    if (augment) {
-      if (augment.additionalContext) additionalContext = augment.additionalContext;
-      if (augment.extra) extra = augment.extra;
-    }
-  }
-
-  return {
-    systemMessage: statusLine,
-    hookSpecificOutput: {
-      hookEventName: 'UserPromptSubmit',
-      additionalContext,
-      ...extra
-    }
-  };
+  const augment = config.onUserPromptSubmit?.(input, { statusLine: '', additionalContext: '' });
+  return eventResponse('UserPromptSubmit', augment || {});
 }
 
-/**
- * Process any hook event
- * @param {object} config - Plugin config
- * @param {object} input - Hook input from stdin
- * @returns {object} Hook response
- */
 function processHook(config, input) {
-  const eventName = input.hook_event_name || 'UserPromptSubmit';
-
-  if (eventName === 'SessionStart') {
-    return processSessionStart(config, input);
-  }
-
+  if (input.hook_event_name === 'SessionStart') return processSessionStart(config, input);
   return processUserPromptSubmit(config, input);
 }
 
-/**
- * Main entry point - reads stdin, processes hook, outputs response
- * @param {object} config - Plugin config
- */
-// Codex validates hook stdout against a strict schema and rejects an unknown field
-// inside hookSpecificOutput, reporting only "hook returned invalid session start
-// JSON output". The plugin metadata the builders below attach — files, tokens,
-// source, sessionPath, branchChanged, and each plugin's `extra` — is informational and
-// has no runtime consumer, so it is stripped here at the point of emission rather
-// than removed from the returned object, which the hooks' own tests read to observe
-// behavior. Events not listed pass through untouched: checkpoint.js and
-// herdr-orient.js already emit only the two legal fields.
 const HOOK_OUTPUT_SCHEMA = {
   SessionStart: {
     top: ['systemMessage'],
@@ -361,6 +138,7 @@ const HOOK_OUTPUT_SCHEMA = {
 function serializeHookOutput(result) {
   if (!result || typeof result !== 'object' || Array.isArray(result)) return {};
   const nested = result.hookSpecificOutput;
+  if (nested && !nested.additionalContext && !result.systemMessage) return {};
   if (!nested || typeof nested !== 'object') return result;
 
   const schema = HOOK_OUTPUT_SCHEMA[nested.hookEventName];
@@ -398,37 +176,7 @@ async function runHook(config) {
   console.log(JSON.stringify(serializeHookOutput(result)));
 }
 
-// ============================================================================
-// Exports
-// ============================================================================
-
 module.exports = {
-  serializeHookOutput,
-  // Main entry points
-  runHook,
-  processHook,
-  processSessionStart,
-  processUserPromptSubmit,
-
-  // Context loading
-  loadPluginContext,
-  findFiles,
-  findMdFiles,
-  findYmlFiles,
-  extractFrontmatter,
-  readContextFiles,
-
-  // State management
-  getStateFile,
-  sessionKey,
-  pruneStateFiles,
-  ensureDir,
-  loadState,
-  saveState,
-
-  // Utilities
-  estimateTokens,
-
-  // Constants
-  PRECEDENCE_REMINDER
+  serializeHookOutput, runHook, processHook, processSessionStart, processUserPromptSubmit,
+  getStateFile, sessionKey, pruneStateFiles, ensureDir, loadState, saveState,
 };

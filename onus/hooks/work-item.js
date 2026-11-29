@@ -39,8 +39,6 @@ const DEFAULT_CONFIG = {
     /^([A-Z]+-\d+)/,
     /#(\d+)/
   ],
-  commitFormat: '{number} - {verb} {description}',
-  branchFormat: 'issue/feature-{number}/{slug}'
 };
 
 // Platform configurations
@@ -60,23 +58,6 @@ function getCurrentBranch(cwd) {
       cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe']
     }).trim();
   } catch { return null; }
-}
-
-function getGitRoot(cwd) {
-  try {
-    return execSync('git rev-parse --show-toplevel', {
-      cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe']
-    }).trim();
-  } catch { return null; }
-}
-
-function hasStagedChanges(cwd) {
-  try {
-    const result = execSync('git diff --cached --name-only', {
-      cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe']
-    }).trim();
-    return result.length > 0;
-  } catch { return false; }
 }
 
 // ============================================================================
@@ -101,20 +82,6 @@ function detectPlatform(issueKey, configuredPlatform) {
     return configuredPlatform;
   }
   return 'github';
-}
-
-/**
- * Get the commit format string, handling both legacy string format
- * and new object format with {issue, chore} keys.
- */
-function getCommitFormat(commitFormat, type = 'issue') {
-  if (typeof commitFormat === 'string') {
-    return commitFormat;
-  }
-  if (typeof commitFormat === 'object' && commitFormat !== null) {
-    return commitFormat[type] || commitFormat.issue || '{number} - {verb} {description}';
-  }
-  return '{number} - {verb} {description}';
 }
 
 // ============================================================================
@@ -212,16 +179,13 @@ function formatConfigWarning(resolution) {
 // Context Formatting
 // ============================================================================
 
-function formatWorkItemContext(workItem, cfg) {
+function formatWorkItemContext(workItem) {
   if (!workItem) return null;
 
   const parts = [`## Current Work Item: ${workItem.key}`];
 
   if (workItem.placeholder) {
     parts.push(`⚠️ Issue details not yet fetched. Use \`/fetch ${workItem.key}\` to load details.`);
-    parts.push('');
-    parts.push('**Commit format reminder:**');
-    parts.push(`\`${getCommitFormat(cfg.commitFormat).replace('{number}', workItem.key)}\``);
     return parts.join('\n');
   }
 
@@ -252,9 +216,6 @@ function formatWorkItemContext(workItem, cfg) {
     parts.push(`**Labels:** ${workItem.labels.join(', ')}`);
   }
 
-  parts.push('');
-  parts.push('**Commit format:**');
-  parts.push(`\`${getCommitFormat(cfg.commitFormat).replace('{number}', workItem.key)}\``);
 
   if (workItem.stale) {
     parts.push('');
@@ -303,7 +264,8 @@ function onSessionStart(input, base) {
     currentIssue: issueKey,
     currentBranch: branch,
     platform,
-    sessionStart: new Date().toISOString()
+    sessionStart: new Date().toISOString(),
+    configWarning: formatConfigWarning(resolution)
   });
 
   // Build status line
@@ -322,7 +284,7 @@ function onSessionStart(input, base) {
   // Build context - append work item info to base context
   let context = base.additionalContext || '';
   if (workItem) {
-    const workItemContext = formatWorkItemContext(workItem, cfg);
+    const workItemContext = formatWorkItemContext(workItem);
     if (workItemContext) {
       context += `\n\n${workItemContext}`;
     }
@@ -345,6 +307,7 @@ function onUserPromptSubmit(input, base) {
   const stateFile = sessionStateFile(input.session_id, cfg.stateFile);
   const state = loadState(stateFile);
   const currentBranch = getCurrentBranch(cwd);
+  const previousIssue = state.currentIssue;
 
   // Detect branch change
   let branchChanged = false;
@@ -358,7 +321,6 @@ function onUserPromptSubmit(input, base) {
     saveState(stateFile, state);
   }
 
-  const staged = hasStagedChanges(cwd);
 
   // Get cached work item
   let workItem = null;
@@ -367,20 +329,21 @@ function onUserPromptSubmit(input, base) {
     workItem = getCachedWorkItem(cache, state.currentIssue, state.platform || 'github');
   }
 
-  // Build minimal context
-  let context = base.additionalContext || '';
-  if (state.currentIssue) {
-    context += `\n📋 Issue: ${state.currentIssue}`;
+  const warning = formatConfigWarning(resolution);
+  let context = '';
+  if (branchChanged && state.currentIssue) {
+    context = workItem ? formatWorkItemContext(workItem) : `Issue: ${state.currentIssue}`;
   }
-  if (staged) {
-    context += `\n💡 Staged changes detected. Commit format: \`${getCommitFormat(cfg.commitFormat).replace('{number}', state.currentIssue || 'N')}\``;
+  if (branchChanged && previousIssue && !state.currentIssue) context = `Onus: no issue for branch ${currentBranch}`;
+  if (warning !== (state.configWarning || '')) context += warning || 'Onus configuration error cleared.';
+  if (state.configWarning !== warning) {
+    state.configWarning = warning;
+    saveState(stateFile, state);
   }
-
-  context += formatConfigWarning(resolution);
 
   return {
     additionalContext: context,
-    extra: { currentIssue: state.currentIssue, branchChanged, staged }
+    extra: { currentIssue: state.currentIssue, branchChanged }
   };
 }
 
@@ -435,11 +398,8 @@ module.exports = {
   loadWorkItemCache,
   saveWorkItemCache,
   getCurrentBranch,
-  getGitRoot,
-  hasStagedChanges,
   extractIssueFromBranch,
   detectPlatform,
-  getCommitFormat,
   getCachedWorkItem,
   createPlaceholderWorkItem,
   formatWorkItemContext,

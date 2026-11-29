@@ -1,5 +1,5 @@
 {
-  "description": "Session management - auto-create on startup, checkpoint on key events",
+  "description": "Locate an existing session on startup or branch change",
   "hooks": {
     "SessionStart": [
       {
@@ -18,30 +18,6 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-startup.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "ExitPlanMode|EnterPlanMode|Task|TodoWrite|Agent|spawn_agent|update_plan|apply_patch",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/checkpoint.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|exec_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/checkpoint.js\"",
             "timeout": 5
           }
         ]

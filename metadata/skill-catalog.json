@@ -1,27 +1,11 @@
 {
   "skills": [
     {
-      "name": "agent-artifex:assess",
-      "classification": "public"
-    },
-    {
       "name": "agent-artifex:design",
       "classification": "public"
     },
     {
-      "name": "agent-artifex:foundations",
-      "classification": "public"
-    },
-    {
-      "name": "agent-artifex:guide",
-      "classification": "public"
-    },
-    {
       "name": "agent-artifex:implement",
-      "classification": "public"
-    },
-    {
-      "name": "agent-artifex:learn",
       "classification": "public"
     },
     {
@@ -41,35 +25,7 @@
       "classification": "public"
     },
     {
-      "name": "mantra:assess",
-      "classification": "public"
-    },
-    {
-      "name": "mantra:make-rule",
-      "classification": "public"
-    },
-    {
-      "name": "mantra:skeptic",
-      "classification": "public"
-    },
-    {
-      "name": "mantra:troubleshoot",
-      "classification": "public"
-    },
-    {
-      "name": "memento:resume",
-      "classification": "public"
-    },
-    {
       "name": "memento:session",
-      "classification": "public"
-    },
-    {
-      "name": "memento:start",
-      "classification": "public"
-    },
-    {
-      "name": "modus:agent-work-item",
       "classification": "public"
     },
     {
@@ -78,10 +34,6 @@
     },
     {
       "name": "onus:close",
-      "classification": "public"
-    },
-    {
-      "name": "onus:commit",
       "classification": "public"
     },
     {
@@ -97,27 +49,7 @@
       "classification": "public"
     },
     {
-      "name": "onus:pr",
-      "classification": "public"
-    },
-    {
-      "name": "onus:status",
-      "classification": "public"
-    },
-    {
       "name": "onus:update",
-      "classification": "public"
-    },
-    {
-      "name": "onus:validate-criteria",
-      "classification": "public"
-    },
-    {
-      "name": "onus:work-item-handler",
-      "classification": "public"
-    },
-    {
-      "name": "stilus:deslop",
       "classification": "public"
     },
     {
@@ -125,17 +57,7 @@
       "classification": "public"
     },
     {
-      "name": "stilus:review-correctness",
-      "classification": "internal",
-      "orchestrator": "stilus:review"
-    },
-    {
       "name": "stilus:review-summary",
-      "classification": "internal",
-      "orchestrator": "stilus:review"
-    },
-    {
-      "name": "stilus:review-voice",
       "classification": "internal",
       "orchestrator": "stilus:review"
     },

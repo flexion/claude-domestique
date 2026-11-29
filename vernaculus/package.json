@@ -1,6 +1,6 @@
 {
   "name": "@claude-domestique/vernaculus",
-  "version": "0.2.1",
+  "version": "1.0.0",
   "description": "Delegate well-specified coding work to a locally hosted model over MCP",
   "main": "mcp/server.js",
   "scripts": {

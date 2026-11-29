@@ -1,14 +1,9 @@
 {
-  "description": "Recurring behavior guidance, automatic resource observations, and five-minute tool-completion reflection",
+  "description": "Silent resource observations; no behavioral instructions or reminders",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/behavior.js\"",
-            "timeout": 3
-          },
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/resources.js\" --host codex",

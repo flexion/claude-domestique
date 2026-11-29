@@ -1,7 +1,7 @@
 {
   "name": "onus",
-  "version": "0.6.0",
-  "description": "Work-item, commit, and pull-request automation for coding agents",
+  "version": "1.0.0",
+  "description": "Configured GitHub, JIRA, and Azure DevOps work-item integration",
   "author": {
     "name": "David Puglielli"
   },
@@ -9,12 +9,10 @@
   "homepage": "https://github.com/flexion/claude-domestique/tree/main/onus",
   "license": "MIT",
   "keywords": [
-    "issues",
     "work-items",
-    "commits",
-    "pull-requests",
     "github",
-    "jira"
+    "jira",
+    "azure"
   ],
   "skills": "./skills/"
 }

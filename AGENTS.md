@@ -7,12 +7,12 @@ This file gives coding agents the repository-specific context needed to work saf
 Claude Domestique is a Claude Code plugin marketplace. Its independently installable plugins are:
 
 - `memento`: branch-based session persistence
-- `mantra`: behavioral skills, recurring guidance, and automatic resource observations
+- `mantra`: silent resource observations
 - `onus`: GitHub, JIRA, and Azure DevOps work-item automation
 - `agent-artifex`: guidance for designing and testing AI services
 - `comitatus`: herdr orchestration workflows
-- `stilus`: prose drafting, editing, and review tools
-- `modus`: carrying a work item through to working behavior and judging when it is finished
+- `stilus`: isolated fresh-reader perception tests
+- `modus`: optional refinement of work items for human readers
 - `vernaculus`: delegating well-specified coding work to a locally hosted model over MCP
 
 The repository is an npm workspace using CommonJS and targets Node.js 24. The root `package.json` declares `engines.node` as `>=24`, `.npmrc` sets `engine-strict=true` so an older runtime fails `npm install` rather than warning, `.nvmrc` pins 24 for local shells, and CI tests 24. Nothing verifies an older runtime, so do not reintroduce an older floor without adding a matrix entry for it.
@@ -24,8 +24,7 @@ The repository is an npm workspace using CommonJS and targets Node.js 24. The ro
 - `<plugin>/.codex-plugin/plugin.json`: per-plugin Codex manifest when supported
 - `<plugin>/hooks/`: Claude Code hook implementations
 - `<plugin>/skills/`: canonical cross-host skill definitions and supporting references/scripts
-- `<plugin>/rules/`: compact, automatically injected rules
-- `<plugin>/context/`: detailed documentation loaded on demand
+- `<plugin>/context/`: protocol references loaded on demand
 - `shared/`: common JavaScript utilities bundled into plugins
 - `scripts/bundle-shared.js`: copies `shared/index.js` into consuming plugins
 - `scripts/bump-version.js`: synchronizes a plugin version across its package, host manifests, and marketplace entry
@@ -39,7 +38,7 @@ Not every plugin uses every directory. `agent-artifex`, `stilus`, and `modus` ar
 ## Working principles
 
 - Inspect the nearest README, tests, and existing implementation before changing a plugin.
-- Keep concepts in their owning plugin. Session lifecycle belongs to `memento`; behavioral and formatting rules to `mantra`; git and work-item behavior to `onus`; herdr orchestration to `comitatus`; AI-service guidance to `agent-artifex`; prose guidance to `stilus`; work-item completion to `modus`; local-model delegation to `vernaculus`.
+- Keep concepts in their owning plugin. Session storage belongs to `memento`; resource observation to `mantra`; tracker integration to `onus`; herdr transport to `comitatus`; AI-service references to `agent-artifex`; fresh-reader isolation to `stilus`; human work-item refinement to `modus`; local-model integration to `vernaculus`. Project and user instructions own the workflow.
 - Prefer cross-references to duplicated guidance. Each behavior should have one source of truth.
 - Treat this repository as self-referential: source files here are not necessarily the installed plugin instances active in the current agent session. Source changes do not take effect until a plugin is rebuilt/reinstalled.
 - Do not edit generated `memento/lib/shared.js` or `onus/lib/shared.js` directly. Edit `shared/index.js`, then run `npm run build`.
@@ -114,8 +113,8 @@ fires, which is the only thing that decides whether an installed plugin changes
 any behaviour. Run a fresh agent on either host and see what it invokes:
 
 ```bash
-node scripts/probe-skill.js --plugin modus --expect modus:agent-work-item --prompt "..."
-node scripts/probe-skill.js --host codex --plugin modus --expect agent-work-item --prompt "..."
+node scripts/probe-skill.js --plugin onus --expect onus:fetch --prompt "..."
+node scripts/probe-skill.js --host codex --plugin onus --expect fetch --prompt "..."
 ```
 
 Codex probes use the installed CLI and print its actual version. `--codex-trust-hooks` opts into vetted hooks in the isolated home/workspace, retaining read-only model tools (requires a CLI supporting hook-trust bypass). With `--cwd` on a real repository, this trusts that repository’s hooks, which Codex runs outside its sandbox.
@@ -127,7 +126,7 @@ other installed plugin, and a skill that fires there has not been shown to fire 
 its own. `--cwd <dir>` overrides that when testing a procedure that needs a real
 repository to read.
 
-This is not optional polish. `modus:agent-work-item` passed every validator above and did
+This is not optional polish. The former `modus:agent-work-item` passed every validator above and did
 not fire on the first realistic prompt; a sibling skill won instead. See
 [`docs/plugin-evaluation.md`](docs/plugin-evaluation.md) for the host differences,
 which are not symmetric — notably Codex has no `Skill` tool and invokes a skill by
