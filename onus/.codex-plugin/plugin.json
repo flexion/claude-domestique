@@ -1,7 +1,7 @@
 {
   "name": "onus",
   "version": "1.0.0",
-  "description": "Configured GitHub, JIRA, and Azure DevOps work-item integration",
+  "description": "Project-configured commits, pull requests, and GitHub, JIRA, and Azure DevOps work-item integration",
   "author": {
     "name": "David Puglielli"
   },
@@ -17,16 +17,20 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Onus",
-    "shortDescription": "Configured GitHub, JIRA, and Azure DevOps work-item integration",
-    "longDescription": "Configured GitHub, JIRA, and Azure DevOps work-item integration",
+    "shortDescription": "Commits, pull requests, and tracker integration",
+    "longDescription": "Project-configured commits, pull requests, and GitHub, JIRA, and Azure DevOps work-item integration",
     "developerName": "Flexion",
     "category": "Developer Tools",
     "capabilities": [
+      "Commit conventions",
+      "Pull requests",
       "Tracker integration"
     ],
     "websiteURL": "https://github.com/flexion/claude-domestique/tree/main/onus",
     "defaultPrompt": [
-      "Fetch work item 42."
+      "Fetch work item 42.",
+      "Create a commit using this project's format.",
+      "Create a pull request using this project's template."
     ]
   }
 }

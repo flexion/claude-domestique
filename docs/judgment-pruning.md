@@ -7,14 +7,14 @@ specialized technical evidence. They do not prescribe a general agent lifecycle.
 
 | Plugin | Removed |
 | --- | --- |
-| mantra | `assess`, `make-rule`, `skeptic`, `troubleshoot` |
+| mantra | `assess`, `make-rule`, `skeptic` |
 | memento | `start`, `resume` |
 | modus | `agent-work-item` |
-| onus | `commit`, `pr`, `status`, `validate-criteria`, `work-item-handler` |
+| onus | `status`, `validate-criteria`, `work-item-handler` |
 | agent-artifex | `assess`, `foundations`, `guide`, `learn` |
 | stilus | `deslop`, `review-correctness`, `review-voice` |
 
-There are 16 retained skills instead of 35. Use normal agent capabilities for
+There are 19 retained skills instead of 35. Use normal agent capabilities for
 the removed workflows. Memento's `session` still locates/creates/updates records;
 Onus still resolves tracker configuration and supports tracker operations;
 Artifex retains the domain references behind `design` and `implement`.
@@ -24,13 +24,26 @@ Stilus `review` is now specifically a blind reader-perception test. The internal
 failure remains unavailable rather than a pass. Generic correctness, voice
 grading, and edit loops have been removed.
 
+## Commit, PR, and troubleshooting entry points
+
+`onus:commit` and `onus:pr` remain available for existing callers. They defer to
+project instructions, configuration and templates, and offer recommended fallback
+formats plus ordinary Git/GitHub usage. They add no branch, session, testing,
+completion, or approval checklist. Validation and authorization remain with the
+request and project.
+
+`mantra:troubleshoot` also remains available. Its body is one line: "Use your best
+judgment for troubleshooting." It adds no investigation procedure or hook.
+
 ## Human work-item refinement
 
-`modus:human-work-item` is restored as an optional 79-line refinement skill.
-It preserves findings before rewriting, owned nonblocking gaps, consequential
-clarification, placeholders, and focused handling of returned blockers. The
-agent-completion skill remains retired. Modus ships no hooks and requires no run
-records or completion artifact. Its draft does not authorize publication.
+`modus:human-work-item` is an optional drafting/refinement entry point for
+enhancements (features), bugs, and tasks. Project formats take precedence over
+brief suggested defaults. Plain prose preserves known facts and explicit unknowns;
+the request and project determine refinement questions and review depth. The old
+fixed procedure is removed. The agent-completion skill stays retired; there are
+no Modus hooks or required completion artifacts. Drafting grants no publication
+authority.
 
 ## Hook changes
 

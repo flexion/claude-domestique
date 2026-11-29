@@ -25,6 +25,10 @@
       "classification": "public"
     },
     {
+      "name": "mantra:troubleshoot",
+      "classification": "public"
+    },
+    {
       "name": "memento:session",
       "classification": "public"
     },
@@ -37,6 +41,10 @@
       "classification": "public"
     },
     {
+      "name": "onus:commit",
+      "classification": "public"
+    },
+    {
       "name": "onus:create",
       "classification": "public"
     },
@@ -46,6 +54,10 @@
     },
     {
       "name": "onus:init",
+      "classification": "public"
+    },
+    {
+      "name": "onus:pr",
       "classification": "public"
     },
     {

@@ -1,8 +1,12 @@
-# Mantra — resource observations
+# Mantra — troubleshooting and resource observations
 
-Mantra now supplies silent resource measurement only. It has no behavioral skills
-and injects no model instructions, reminders, reflection, or counter commentary.
-The agent decides how to investigate, verify, and complete the requested work.
+The optional `mantra:troubleshoot` entry point contains one line: "Use your best
+judgment for troubleshooting." It keeps existing invocations available without
+adding a debugging procedure.
+
+Resource hooks collect silently and inject no model instructions, reminders,
+reflection, or counter commentary. The agent and project decide how to
+investigate, verify, and complete the requested work.
 
 Hooks preserve native usage categories and measurement coverage in per-session
 JSON snapshots. They do not estimate thinking time, productivity, or billing.

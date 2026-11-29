@@ -1,7 +1,7 @@
 {
   "name": "modus",
   "version": "1.0.0",
-  "description": "Refine an existing work item into a human-readable agreement with clear criteria and owned open questions",
+  "description": "Draft and refine enhancements, bugs, and tasks using project formats or brief defaults",
   "author": {
     "name": "David Puglielli"
   },

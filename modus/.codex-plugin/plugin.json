@@ -1,7 +1,7 @@
 {
   "name": "modus",
   "version": "1.0.0",
-  "description": "Refine an existing work item into a human-readable agreement with clear criteria and owned open questions",
+  "description": "Draft and refine enhancements, bugs, and tasks using project formats or brief defaults",
   "author": {
     "name": "David Puglielli"
   },
@@ -16,18 +16,19 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Modus",
-    "shortDescription": "Refine a work item for a human reader",
-    "longDescription": "Refine an existing work item into a human-readable agreement with clear criteria and owned open questions",
+    "shortDescription": "Human-readable enhancement, bug, and task drafts",
+    "longDescription": "Draft and refine enhancements, bugs, and tasks using project formats or brief defaults",
     "developerName": "Flexion",
     "category": "Developer Tools",
     "capabilities": [
-      "Clarify work items",
-      "Draft acceptance criteria"
+      "Work item drafting and refinement",
+      "Project formats and brief defaults"
     ],
     "websiteURL": "https://github.com/flexion/claude-domestique/tree/main/modus",
     "defaultPrompt": [
-      "Refine this ticket for a human reader.",
-      "Resolve the named blockers in this work item."
+      "Draft a feature request from this description.",
+      "Refine this bug report for a human reader.",
+      "Draft a task description from this request."
     ]
   }
 }

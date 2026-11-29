@@ -1,5 +1,7 @@
 # The refinement loop
 
+> Historical research record describing a retired workflow. See [Modus](../modus/README.md) for current work-item formats.
+
 How modus's two skills and one boundary get improved together.
 
 `docs/plugin-evaluation.md` answers whether a skill fires. This answers something

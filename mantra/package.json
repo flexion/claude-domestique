@@ -1,7 +1,7 @@
 {
   "name": "@claude-domestique/mantra",
   "version": "1.0.0",
-  "description": "Silent, coverage-labelled resource observations for Claude Code and Codex",
+  "description": "On-demand troubleshooting entry point and silent resource observations",
   "main": "index.js",
   "scripts": {
     "test": "jest",

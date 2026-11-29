@@ -7,12 +7,12 @@ This file gives coding agents the repository-specific context needed to work saf
 Claude Domestique is a Claude Code plugin marketplace. Its independently installable plugins are:
 
 - `memento`: branch-based session persistence
-- `mantra`: silent resource observations
-- `onus`: GitHub, JIRA, and Azure DevOps work-item automation
+- `mantra`: troubleshooting entry point and silent resource observations
+- `onus`: commit/PR conventions and GitHub, JIRA, and Azure DevOps work-item integration
 - `agent-artifex`: guidance for designing and testing AI services
 - `comitatus`: herdr orchestration workflows
 - `stilus`: isolated fresh-reader perception tests
-- `modus`: optional refinement of work items for human readers
+- `modus`: optional drafting/refinement of enhancements, bugs, and tasks for human readers
 - `vernaculus`: delegating well-specified coding work to a locally hosted model over MCP
 
 The repository is an npm workspace using CommonJS and targets Node.js 24. The root `package.json` declares `engines.node` as `>=24`, `.npmrc` sets `engine-strict=true` so an older runtime fails `npm install` rather than warning, `.nvmrc` pins 24 for local shells, and CI tests 24. Nothing verifies an older runtime, so do not reintroduce an older floor without adding a matrix entry for it.

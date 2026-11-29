@@ -1,11 +1,14 @@
-# Onus — tracker integration
+# Onus — commits, pull requests, and tracker integration
 
 Onus resolves tracker configuration and provides GitHub, JIRA, and Azure DevOps
-work-item operations. It does not supply ordinary Git, PR-writing, completion,
-planning, or acceptance-criteria judgment workflows.
+work-item operations. Its commit and PR entry points apply project conventions,
+offer fallback formats, and describe ordinary Git/GitHub usage. The agent and
+project own planning, validation, authorization, and completion decisions.
 
 | Skill | Integration |
 | --- | --- |
+| `commit` | Use the project's commit format, with a recommended fallback |
+| `pr` | Use the project's PR format/template, with recommended fallbacks |
 | `init` | Create or migrate `.onus/config.json` |
 | `fetch` | Retrieve a work item |
 | `create` | Create an item with the project-required fields |
